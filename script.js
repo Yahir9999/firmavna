@@ -16,7 +16,7 @@ const direcciones = {
 };
 
 
-// Autocompletar ubicación al seleccionar CEDI
+// Autocompletar ubicación
 
 document.getElementById("cedi").addEventListener("change", () => {
 
@@ -56,31 +56,48 @@ function nombreInput(id) {
 }
 
 
+// Esperar al siguiente renderizado del navegador
+
+function esperarRenderizado() {
+
+  return new Promise(resolve => {
+
+    requestAnimationFrame(() => {
+
+      requestAnimationFrame(resolve);
+
+    });
+
+  });
+
+}
+
+
 /* =====================================================
    AJUSTAR AUTOMÁTICAMENTE EL NOMBRE
 ===================================================== */
 
-function ajustarNombre(elemento, nombre) {
+function ajustarNombre(elemento) {
 
-  const longitud = nombre.length;
+  // Tamaño original
 
-  elemento.classList.remove(
-    "nombre-largo",
-    "nombre-muy-largo",
-    "nombre-extra-largo"
-  );
+  let tamano = 3;
 
-  if (longitud > 38) {
+  const minimo = 1.6;
 
-    elemento.classList.add("nombre-extra-largo");
+  elemento.style.fontSize = tamano + "cqw";
 
-  } else if (longitud > 28) {
+  // Reducir únicamente si el nombre no cabe
+  // en el espacio disponible.
 
-    elemento.classList.add("nombre-muy-largo");
+  while (
+    elemento.scrollHeight > elemento.clientHeight + 1 &&
+    tamano > minimo
+  ) {
 
-  } else if (longitud > 21) {
+    tamano = Math.max(minimo, tamano - 0.1);
 
-    elemento.classList.add("nombre-largo");
+    elemento.style.fontSize = tamano + "cqw";
 
   }
 
@@ -93,18 +110,16 @@ function ajustarNombre(elemento, nombre) {
 
 function ajustarCorreo(elemento) {
 
-  // Tamaño original
-
   let tamano = 1.5;
 
-  const minimo = 0.9;
+  const minimo = 0.85;
 
   elemento.style.fontSize = tamano + "cqw";
 
   // Reducir hasta que el correo quepa
 
   while (
-    elemento.scrollWidth > elemento.clientWidth &&
+    elemento.scrollWidth > elemento.clientWidth + 1 &&
     tamano > minimo
   ) {
 
@@ -131,7 +146,7 @@ async function generarFirma() {
   const cedi = document.getElementById("cedi").value;
 
 
-  // VALIDACIÓN DE CAMPOS
+  // VALIDAR CAMPOS
 
   if (!nombre || !puesto || !ubicacion || !correo || !telefono || !cedi) {
 
@@ -220,7 +235,54 @@ async function generarFirma() {
   `;
 
 
-  // ESPERAR A QUE CARGUEN LAS FUENTES
+  try {
+
+    // ESPERAR A QUE CARGUEN LAS FUENTES
+
+    if (document.fonts && document.fonts.ready) {
+
+      await document.fonts.ready;
+
+    }
+
+
+    // ESPERAR AL RENDERIZADO
+
+    await esperarRenderizado();
+
+
+    // AJUSTAR NOMBRE
+
+    const elementoNombre =
+      document.querySelector(".firma-nombre");
+
+    ajustarNombre(elementoNombre);
+
+
+    // AJUSTAR CORREO
+
+    const elementoCorreo =
+      document.querySelector(".firma-correo");
+
+    ajustarCorreo(elementoCorreo);
+
+
+  } catch (error) {
+
+    console.error("Error al ajustar la firma:", error);
+
+  }
+
+}
+
+
+/* =====================================================
+   ESPERAR IMÁGENES Y FUENTES
+===================================================== */
+
+async function prepararFirma(firma) {
+
+  // Esperar fuentes
 
   if (document.fonts && document.fonts.ready) {
 
@@ -229,20 +291,33 @@ async function generarFirma() {
   }
 
 
-  // AJUSTAR NOMBRE
+  // Esperar imagen de plantilla
 
-  const elementoNombre =
-    document.querySelector(".firma-nombre");
+  const imagen = firma.querySelector(".firma-base");
 
-  ajustarNombre(elementoNombre, nombre);
+  if (imagen && !imagen.complete) {
+
+    await new Promise((resolve, reject) => {
+
+      imagen.onload = resolve;
+
+      imagen.onerror = reject;
+
+    });
+
+  }
 
 
-  // AJUSTAR CORREO
+  if (imagen && imagen.naturalWidth === 0) {
 
-  const elementoCorreo =
-    document.querySelector(".firma-correo");
+    throw new Error("No se pudo cargar base.png");
 
-  ajustarCorreo(elementoCorreo);
+  }
+
+
+  // Esperar renderizado
+
+  await esperarRenderizado();
 
 }
 
@@ -266,30 +341,7 @@ async function descargarFirma() {
 
   try {
 
-    // Esperar fuentes
-
-    if (document.fonts && document.fonts.ready) {
-
-      await document.fonts.ready;
-
-    }
-
-
-    // Esperar imagen base
-
-    const imagen = firma.querySelector(".firma-base");
-
-    if (imagen && !imagen.complete) {
-
-      await new Promise((resolve, reject) => {
-
-        imagen.onload = resolve;
-
-        imagen.onerror = reject;
-
-      });
-
-    }
+    await prepararFirma(firma);
 
 
     const canvas = await html2canvas(firma, {
@@ -422,30 +474,9 @@ async function enviarCorreo() {
 
   try {
 
-    // ESPERAR FUENTES
+    // PREPARAR FIRMA
 
-    if (document.fonts && document.fonts.ready) {
-
-      await document.fonts.ready;
-
-    }
-
-
-    // ESPERAR PLANTILLA BASE
-
-    const imagen = firma.querySelector(".firma-base");
-
-    if (imagen && !imagen.complete) {
-
-      await new Promise((resolve, reject) => {
-
-        imagen.onload = resolve;
-
-        imagen.onerror = reject;
-
-      });
-
-    }
+    await prepararFirma(firma);
 
 
     // GENERAR IMAGEN

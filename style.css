@@ -58,36 +58,17 @@
   left: 29%;
   top: 17%;
   width: 30%;
+  height: 34%;
   color: #FFFFFF;
   font-family: "Montserrat", Arial, sans-serif;
   font-size: 3cqw;
   font-weight: 700;
   letter-spacing: -0.5px;
-  line-height: 1.25;
+  line-height: 1.35;
   text-transform: uppercase;
   overflow-wrap: break-word;
   word-break: normal;
-}
-
-/* NOMBRE LARGO */
-
-.firma-nombre.nombre-largo {
-  font-size: 2.6cqw;
-  line-height: 1.2;
-}
-
-/* NOMBRE MUY LARGO */
-
-.firma-nombre.nombre-muy-largo {
-  font-size: 2.2cqw;
-  line-height: 1.15;
-}
-
-/* NOMBRE EXTRA LARGO */
-
-.firma-nombre.nombre-extra-largo {
-  font-size: 1.9cqw;
-  line-height: 1.15;
+  overflow: hidden;
 }
 
 
@@ -461,4 +442,3 @@ button:hover {
   }
 
 }
-
