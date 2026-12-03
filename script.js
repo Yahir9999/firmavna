@@ -536,7 +536,7 @@ async function enviarCorreo() {
 
     console.error("Error al enviar firma:", error);
 
-    alert("❌ Error al enviar, intenta de nuevo.");
+    alert("❌ Error al enviar, intenta nuevamente.");
 
     boton.disabled = false;
 
