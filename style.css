@@ -106,9 +106,9 @@
   width: 24%;
   color: #092C54;
   font-family: "Montserrat", Arial, sans-serif;
-  font-size: 1.8cqw;
-  font-weight: 750;
-  letter-spacing: 0.04cqw;
+  font-size: 1.5cqw;
+  font-weight: 640;
+  letter-spacing: 0.05cqw;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -117,8 +117,8 @@
 
 .firma-correo {
   top: 22.5%;
-  font-size: 1.55cqw;
-  font-weight: 750;
+  font-size: 1.5cqw;
+  font-weight: 640;
   letter-spacing: 0.015cqw;
 }
 
