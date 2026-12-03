@@ -1,212 +1,401 @@
-.signature{
-  width: 900px;
-  height: 250px;
-  position: relative;
-  color: #fff;
-  font-family: "Barlow Semi Condensed", sans-serif;
-  overflow: hidden;
+
+/* =====================================================
+   PALETA CORPORATIVA VNA GROUP
+===================================================== */
+
+:root {
+  --azul-vento: #0B2955;
+  --azul-secundario: #1769AA;
+  --azul-claro: #E8F1FA;
+  --azul-borde: #C8D9EB;
+  --blanco: #FFFFFF;
+  --fondo: #F3F6FA;
+  --texto: #26364A;
+  --gris: #64748B;
 }
 
 
-/* CONTENIDO */
-.firma-contenido{
-  position: absolute;
-  left: 200px;
-  top: 18px;
-  width: 700px;
-  letter-spacing: 1px;
-  z-index: 2;            /* 🔑 */
-}
-/* Nombre */
-.firma-nombre{
-  font-size: 30px;
-  font-weight: 500;
-  letter-spacing: 1.5px;
-}
+/* =====================================================
+   FIRMA VNA GROUP
+   NO MODIFICAR SU DISEÑO ORIGINAL
+===================================================== */
 
-/* Puesto */
-.firma-puesto{
-  font-size: 21px;
-  opacity: .85;
-  margin-bottom: 2px;
-  font-weight: 350;
-}
-
-/* CEDI */
-.firma-cedi{
-  font-size: 20px;
-  font-weight: 400;
-  margin: 2px 0 4px 0;  /* 👈 sube CEDI y arrastra ubicación, mail y teléfono */
-}
-
-
-.firma-linea{
-  display: flex;
-  align-items: flex-start;   /* seguimos arriba */
-  gap: 10px;
+.signature {
   width: 100%;
+  aspect-ratio: 2000 / 600;
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  font-family: "Montserrat", Arial, sans-serif;
+  color: white;
 }
 
-.firma-linea img{
-  width: 23px;
-  flex-shrink: 0;
-  margin-top: 0px;  
-}
+/* PLANTILLA BASE */
 
-.firma-dato{
-  font-size: 23px;
-  opacity: .8;
-  font-weight: 500;
-  line-height: .8;    
-  flex: 1;
-}
-
-
-
-/* BASE */
-.firma-base{
+.firma-base {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 900px;
-  height: 250px;
-  object-fit: contain;
-  z-index: 1;            /* 🔑 */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 1;
   pointer-events: none;
 }
 
-.firma-ubicacion .firma-dato{
-  white-space: normal;      /* 👈 permite salto de línea */
-  word-break: break-word;   /* evita desbordes raros */
+/* NOMBRE */
+
+.firma-nombre {
+  position: absolute;
+  z-index: 2;
+  left: 29%;
+  top: 17%;
+  width: 30%;
+  color: #fff;
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 3cqw;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.35;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
 }
 
-.firma-dato.ubicacion-larga{
-  font-size: 18px;     /* ajusta fino */
-  font-weight: 600;
-  line-height: .8;
+/* PUESTO */
+
+.firma-puesto {
+  position: absolute;
+  z-index: 2;
+  left: 28.8%;
+  top: 57%;
+  width: 30%;
+  color: #fff;
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 2.1cqw;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
 }
 
-.firma-datos{
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+/* INFORMACIÓN DERECHA */
+
+.firma-dato {
+  position: absolute;
+  z-index: 2;
+  left: 73.8%;
+  width: 24%;
+  color: #092c54;
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 1.5cqw;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.firma-datos.compacto .firma-dato{
-  font-size: 18px;
-  font-weight: 600;
-  line-height: .8;
-  white-space: normal;      /* 👈 permite salto de línea */
-  word-break: break-word;   /* evita desbordes raros */
+/* CORREO */
+
+.firma-correo {
+  top: 22.5%;
+  font-size: 1.4cqw;
+}
+
+/* CENTROS DE DISTRIBUCIÓN */
+
+.firma-empresa {
+  top: 37.5%;
+}
+
+/* CEDI */
+
+.firma-cedi {
+  top: 54.5%;
+}
+
+/* TELÉFONO */
+
+.firma-telefono {
+  top: 72.5%;
 }
 
 
+/* =====================================================
+   VISTA PREVIA
+===================================================== */
+
+#preview {
+  background: #EDF3F9;
+  padding: 20px;
+  border-radius: 12px;
+  min-height: 180px;
+  border: 1px solid var(--azul-borde);
+}
+
+#firma {
+  width: 100%;
+  height: auto;
+}
 
 
+/* =====================================================
+   AJUSTES RESPONSIVOS DE LA FIRMA
+===================================================== */
+
+@media (max-width: 768px) {
+
+  #preview {
+    overflow-x: auto;
+  }
+
+  #firma {
+    min-width: 550px;
+  }
+
+}
 
 
-/* ======== CORPORATIVO SERIO / ENTERPRISE LOOK ======== */
+/* =====================================================
+   ENCABEZADO
+===================================================== */
 
-.header-box{
+.header-box {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
-.header-logo img{
-  height: 90px;      /* ajusta según tu diseño */
+.header-logo img {
+  height: 90px;
   width: auto;
   display: block;
 }
 
 
-/* ===== Fondo General ===== */
-body{
-  background: #0a0a0a;
-  color: #dcdcdc;
+/* =====================================================
+   FONDO GENERAL
+===================================================== */
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
   font-family: "Segoe UI", "Roboto", sans-serif;
   letter-spacing: .4px;
 }
 
-/* ===== Títulos sobrios con toque moderno ===== */
-h1,h2,h3,h4{
-  color: #f1f1f1;
+
+/* =====================================================
+   TÍTULOS
+===================================================== */
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--azul-vento);
   font-weight: 600;
 }
 
-/* ===== Contenedor Principal ===== */
-.container{
-  background: linear-gradient(145deg, #0d0d0d, #080808);
+
+/* =====================================================
+   CONTENEDORES PRINCIPALES
+===================================================== */
+
+.container {
+  background: var(--blanco);
   border-radius: 14px;
   padding: 25px;
   margin-top: 25px;
 
-  border: 1px solid rgba(255,255,255,.08);
+  border: 1px solid #E1E8F0;
+
   box-shadow:
-    0 0 25px rgba(0,0,0,.9),
-    inset 0 0 20px rgba(255,255,255,.03);
+    0 3px 15px rgba(11,41,85,.05);
 }
 
-/* ===== Tarjetas o secciones ===== */
-.card{
-  background: #0f0f0f !important;
+
+/* =====================================================
+   ENCABEZADO DEL GENERADOR
+===================================================== */
+
+header .container {
+  background: var(--blanco);
+  border: 1px solid #E1E8F0;
+  box-shadow: 0 3px 15px rgba(11,41,85,.05);
+}
+
+header h2 {
+  color: var(--azul-vento);
+  font-weight: 700;
+}
+
+
+/* =====================================================
+   TARJETAS Y SECCIONES
+===================================================== */
+
+.card {
+  background: var(--blanco) !important;
   border-radius: 12px;
-  border: 1px solid rgba(255,255,255,.08) !important;
-  box-shadow: 0 0 18px rgba(0,0,0,.7);
+  border: 1px solid var(--azul-borde) !important;
+  box-shadow: 0 3px 12px rgba(11,41,85,.05);
 }
 
-/* ===== Inputs ===== */
-input, select{
-  background: #111;
-  color: #e6e6e6;
-  border: 1px solid rgba(255,255,255,.15);
-  border-radius: 10px;
+
+/* =====================================================
+   CAMPOS DE FORMULARIO
+===================================================== */
+
+input,
+select,
+.form-control,
+.form-select {
+  background: var(--blanco);
+  color: var(--texto);
+  border: 1px solid var(--azul-borde);
+  border-radius: 8px;
 }
 
-input:focus, select:focus{
+/* PLACEHOLDERS */
+
+input::placeholder {
+  color: #94A3B8;
+  opacity: 1;
+}
+
+/* CAMPOS ENFOCADOS */
+
+input:focus,
+select:focus,
+.form-control:focus,
+.form-select:focus {
+  background: var(--blanco);
+  color: var(--texto);
   outline: none;
-  border-color: #888;
-  box-shadow: 0 0 12px rgba(255,255,255,.2);
+  border-color: var(--azul-secundario);
+  box-shadow: 0 0 0 3px rgba(23,105,170,.12);
 }
 
-/* ===== Botones estilo futurista serio ===== */
-button{
-  border-radius: 10px !important;
+/* CAMPO DE UBICACIÓN AUTOMÁTICA */
+
+input[readonly] {
+  background: #EDF2F7;
+  color: var(--gris);
+}
+
+
+/* =====================================================
+   BOTONES
+===================================================== */
+
+button {
+  border-radius: 9px !important;
   border: none !important;
-  letter-spacing: .8px;
+  letter-spacing: .5px;
+  transition: all .2s ease;
 }
 
-/* Botón principal */
-.btn-primary{
-  background: linear-gradient(145deg, #1a1a1a, #000);
-  border: 1px solid rgba(255,255,255,.25) !important;
-  color:#fff;
+
+/* =====================================================
+   BOTÓN PRINCIPAL - GENERAR FIRMA
+===================================================== */
+
+.btn-primary {
+  background: var(--azul-vento);
+  border: 1px solid var(--azul-vento) !important;
+  color: var(--blanco);
+  font-weight: 600;
 }
 
-.btn-primary:hover{
-  background: #000;
-  border-color: #fff !important;
+.btn-primary:hover {
+  background: var(--azul-secundario);
+  border-color: var(--azul-secundario) !important;
+  color: var(--blanco);
 }
 
-/* Botón secundario */
-.btn-success, .btn-warning, .btn-info{
-  background: #111 !important;
-  border: 1px solid rgba(255,255,255,.2) !important;
-  color: #e6e6e6 !important;
+
+/* =====================================================
+   BOTÓN SECUNDARIO - ENVIAR POR CORREO
+===================================================== */
+
+.btn-warning {
+  background: var(--blanco) !important;
+  border: 1px solid var(--azul-vento) !important;
+  color: var(--azul-vento) !important;
+  font-weight: 600;
 }
 
-.btn-success:hover,
-.btn-warning:hover,
-.btn-info:hover{
-  background:#000 !important;
-  border-color: #fff !important;
+.btn-warning:hover {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-secundario) !important;
+  color: var(--azul-vento) !important;
 }
 
-/* ===== Vista previa ===== */
-#preview{
-  background: #101010;
-  padding: 20px;
-  border-radius: 12px;
-  min-height: 180px;
-  border: 1px solid rgba(255,255,255,.15);
+
+/* =====================================================
+   BOTÓN ENVIAR AHORA
+===================================================== */
+
+.btn-info {
+  background: var(--azul-vento) !important;
+  border: 1px solid var(--azul-vento) !important;
+  color: var(--blanco) !important;
+  font-weight: 600;
 }
+
+.btn-info:hover {
+  background: var(--azul-secundario) !important;
+  border-color: var(--azul-secundario) !important;
+  color: var(--blanco) !important;
+}
+
+.btn-info:disabled {
+  background: #94A3B8 !important;
+  border-color: #94A3B8 !important;
+  opacity: .8;
+}
+
+
+/* =====================================================
+   ÁREA DE ENVÍO POR CORREO
+===================================================== */
+
+#emailSend {
+  background: #F3F6FA;
+  border: 1px solid var(--azul-borde);
+  border-radius: 10px;
+  padding: 15px;
+}
+
+
+/* =====================================================
+   TRANSICIONES
+===================================================== */
+
+button:hover {
+  transition: all .2s ease;
+}
+
+
+/* =====================================================
+   RESPONSIVE GENERAL
+===================================================== */
+
+@media (max-width: 768px) {
+
+  .container {
+    padding: 18px;
+  }
+
+  .header-logo img {
+    height: 65px;
+  }
+
+  header h2 {
+    font-size: 20px;
+  }
+
+  #preview {
+    margin-top: 25px;
+  }
+
+}
+

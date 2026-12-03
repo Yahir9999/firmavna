@@ -1,140 +1,413 @@
-// Ubicaciones automáticas por CEDI
+
+// =====================================================
+// UBICACIONES AUTOMÁTICAS POR CEDI
+// =====================================================
+
 const direcciones = {
-  "CAMARONES": "Acatl 331, Santa Lucía, 02760 Azcapotzalco, CDMX",
-  "CHALCO": "Antiguo Camino a Cocotitlan 150, Zona Industrial, 56600 Chalco de Díaz Covarrubias",
-  "TULTEPEC": "C. Prolongación Matamoros 21, 10 de junio, 54980 Santiago Teyahualco, Méx.",
-  "TOLUCA": "Santin, 50200 San Nicolás Tolentino, Méx.",
-  "IRAPUATO": "Libramiento Nororiente 3651, Revolucion, 36547 Irapuato, Gto.",
-  "VILLAHERMOSA": "Villahermosa - Cardenas km 15.5, 86280 Villahermosa, Tab.",
-  "VERACRUZ": "Av. Framboyanes 252, Bruno Pagliai, 91697 Valente Díaz, Ver.",
-  "GUADALAJARA": "Narciso Mendoza 420, San Martin de Las Flores, 45620 San Pedro Tlaquepaque, Jal."
+  "CAMARONES": "CEDI Camarones",
+  "CHALCO": "CEDI Chalco",
+  "TULTEPEC": "CEDI Tultepec",
+  "TOLUCA": "CEDI Toluca",
+  "IRAPUATO": "CEDI Irapuato",
+  "VILLAHERMOSA": "CEDI Villahermosa",
+  "VERACRUZ": "CEDI Veracruz",
+  "GUADALAJARA": "CEDI Guadalajara",
+  "MÉRIDA": "CEDI Mérida"
 };
 
-// Cuando cambie el CEDI → llenar ubicación automáticamente
+
+// Autocompletar ubicación al seleccionar CEDI
+
 document.getElementById("cedi").addEventListener("change", () => {
+
   const cedi = document.getElementById("cedi").value;
-  document.getElementById("ubicacion").value = direcciones[cedi] || "";
+
+  document.getElementById("ubicacion").value =
+    direcciones[cedi] || "";
+
 });
 
 
+// =====================================================
+// FUNCIONES AUXILIARES
+// =====================================================
 
-function generarFirma(){
+// Evitar problemas con caracteres HTML
+
+function escaparHTML(texto) {
+
+  return String(texto).replace(/[&<>"']/g, caracter => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[caracter]);
+
+}
+
+
+// Obtener valores de los campos
+
+function nombreInput(id) {
+
+  return document.getElementById(id).value.trim() || "";
+
+}
+
+
+// Esperar a que las imágenes estén cargadas
+
+async function esperarImagenes(elemento) {
+
+  const imagenes = Array.from(elemento.querySelectorAll("img"));
+
+  await Promise.all(imagenes.map(img => {
+
+    if (img.complete && img.naturalWidth > 0) {
+      return Promise.resolve();
+    }
+
+    return new Promise((resolve, reject) => {
+
+      img.onload = resolve;
+
+      img.onerror = () => reject(
+        new Error("No se pudo cargar la imagen: " + img.src)
+      );
+
+    });
+
+  }));
+
+  if (document.fonts && document.fonts.ready) {
+    await document.fonts.ready;
+  }
+
+}
+
+
+// =====================================================
+// GENERAR FIRMA
+// =====================================================
+
+async function generarFirma() {
+
   const nombre = nombreInput("nombre").toUpperCase();
-  const puesto = nombreInput("puesto").toUpperCase();
+  const puesto = nombreInput("puesto");
   const ubicacion = nombreInput("ubicacion");
   const correo = nombreInput("correo");
   const telefono = nombreInput("telefono");
-  const cedi = document.getElementById("cedi").value.toUpperCase();
+  const cedi = document.getElementById("cedi").value;
 
-  // CEDIs con información larga
-  const cedisCompactos = ["TULTEPEC", "CHALCO"];
+  // Validación de campos
 
-  const claseDatos = cedisCompactos.includes(cedi)
-    ? "firma-datos compacto"
-    : "firma-datos";
+  if (!nombre || !puesto || !ubicacion || !correo || !telefono || !cedi) {
 
-    // 🔒 VALIDACIÓN
-  if(!nombre || !puesto || !ubicacion || !correo || !telefono || !cedi){
     alert("⚠️ Por favor llena todos los campos antes de generar la firma.");
-    return; // ⛔ corta la ejecución
+
+    return;
   }
 
 
+  // Validación de correo
+
+  if (!document.getElementById("correo").checkValidity()) {
+
+    alert("⚠️ Ingresa un correo electrónico válido.");
+
+    return;
+  }
+
+
+  // Generar estructura de la firma
+
   document.getElementById("preview").innerHTML = `
+
     <div class="signature" id="firma">
 
-     <!-- 🔑 BASE COMO IMG (ESTO ES LO NUEVO) -->
-    <img src="base.png" class="firma-base"></img>
+      <!-- PLANTILLA BASE VNA GROUP -->
 
-      <div class="firma-contenido">
-        <div class="firma-nombre">${nombre}</div>
-        <div class="firma-puesto">${puesto}</div>
-        <div class="firma-cedi">CEDI ${cedi}</div>
+      <img
+        src="./base.png"
+        class="firma-base"
+        alt="Plantilla VNA"
+      >
 
-        <div class="${claseDatos}">
-          <div class="firma-linea">
-            <img src="icon-location.png">
-            <div class="firma-dato">${ubicacion}</div>
-          </div>
+      <!-- NOMBRE -->
 
-          <div class="firma-linea">
-            <img src="icon-mail.png">
-            <div class="firma-dato">${correo}</div>
-          </div>
-
-          <div class="firma-linea">
-            <img src="icon-phone.png">
-            <div class="firma-dato">${telefono}</div>
-          </div>
-        </div>
-
+      <div class="firma-nombre">
+        ${escaparHTML(nombre)}
       </div>
+
+      <!-- PUESTO -->
+
+      <div class="firma-puesto">
+        ${escaparHTML(puesto)}
+      </div>
+
+      <!-- CORREO -->
+
+      <div class="firma-dato firma-correo">
+        ${escaparHTML(correo)}
+      </div>
+
+      <!-- EMPRESA -->
+
+      <div class="firma-dato firma-empresa">
+        Centros de Distribución
+      </div>
+
+      <!-- CEDI -->
+
+      <div class="firma-dato firma-cedi">
+        ${escaparHTML(ubicacion)}
+      </div>
+
+      <!-- TELÉFONO -->
+
+      <div class="firma-dato firma-telefono">
+        ${escaparHTML(telefono)}
+      </div>
+
     </div>
+
   `;
+
+
+  // Comprobar que la plantilla se haya cargado
+
+  try {
+
+    await esperarImagenes(document.getElementById("firma"));
+
+    console.log("✅ Firma generada correctamente.");
+
+  } catch (error) {
+
+    console.error("Error al cargar la plantilla:", error);
+
+    alert("❌ No se pudo cargar base.png. Verifica que esté en la misma carpeta que index.html.");
+
+    return;
+
+  }
+
 }
 
 
-function nombreInput(id){
-  return document.getElementById(id).value || "";
-}
+// =====================================================
+// FUNCIÓN PARA CAPTURAR LA FIRMA
+// =====================================================
 
-function descargarFirma(){
+async function capturarFirma() {
+
   const firma = document.getElementById("firma");
 
-  html2canvas(firma, {
+  if (!firma) {
+
+    throw new Error("Primero debes generar la firma.");
+
+  }
+
+  // Esperar imágenes y fuentes
+
+  await esperarImagenes(firma);
+
+  // Capturar firma
+
+  const canvas = await html2canvas(firma, {
+
     backgroundColor: null,
-    scale: 3   
-  }).then(canvas=>{
-    canvas.toBlob(blob=>{
-      let link = document.createElement("a");
-      link.download = "firma.png";
-      link.href = URL.createObjectURL(blob);
-      link.click();
-    });
+    scale: 3,
+    useCORS: true,
+    logging: false
+
   });
+
+  return canvas;
+
 }
 
 
+// =====================================================
+// DESCARGAR FIRMA
+// =====================================================
 
-function mostrarEnvio(){
+async function descargarFirma() {
+
+  try {
+
+    const canvas = await capturarFirma();
+
+    canvas.toBlob(blob => {
+
+      if (!blob) {
+
+        alert("No fue posible generar la imagen.");
+
+        return;
+
+      }
+
+      const link = document.createElement("a");
+
+      link.download = "firma.png";
+
+      link.href = URL.createObjectURL(blob);
+
+      link.click();
+
+      setTimeout(() => {
+        URL.revokeObjectURL(link.href);
+      }, 1000);
+
+    }, "image/png");
+
+  } catch (error) {
+
+    console.error("Error al descargar firma:", error);
+
+    alert("❌ No fue posible descargar la firma.");
+
+  }
+
+}
+
+
+// =====================================================
+// MOSTRAR ENVÍO POR CORREO
+// =====================================================
+
+function mostrarEnvio() {
+
+  if (!document.getElementById("firma")) {
+
+    alert("Primero debes generar la firma.");
+
+    return;
+
+  }
+
   document.getElementById("emailSend").classList.remove("d-none");
+
 }
 
-let envioEnProceso = false; // 🔑 bandera global
 
-async function enviarCorreo(){
+// =====================================================
+// ENVIAR FIRMA POR CORREO
+// =====================================================
 
-  if(envioEnProceso) return; // ⛔ evita doble click
-  envioEnProceso = true;
+let envioEnProceso = false;
+
+async function enviarCorreo() {
+
+  if (envioEnProceso) return;
+
 
   const boton = document.getElementById("btnEnviar");
-  boton.disabled = true;
-  boton.innerText = "Enviando...";
 
-  const destino = document.getElementById("correoDestino").value;
+  const destino = nombreInput("correoDestino");
+
   const firma = document.getElementById("firma");
 
-  html2canvas(firma, { scale: 3 }).then(canvas => {
+
+  // Validar firma
+
+  if (!firma) {
+
+    alert("Primero debes generar la firma.");
+
+    return;
+
+  }
+
+
+  // Validar destino
+
+  if (!destino) {
+
+    alert("Ingresa el correo de destino.");
+
+    return;
+
+  }
+
+
+  if (!document.getElementById("correoDestino").checkValidity()) {
+
+    alert("Ingresa un correo electrónico válido.");
+
+    return;
+
+  }
+
+
+  // Bloquear botón
+
+  envioEnProceso = true;
+
+  boton.disabled = true;
+
+  boton.innerText = "Enviando...";
+
+
+  try {
+
+    // Capturar firma
+
+    const canvas = await capturarFirma();
 
     const imgData = canvas.toDataURL("image/png");
 
-    fetch("https://script.google.com/macros/s/AKfycbyppQmOVH9j13tT5a0KifJqRMfvtb6EzrtCvcFHFBC4mryjnXF7LSQqIBxvp8ormz4mRQ/exec", {
-      method: "POST",
-      body: JSON.stringify({
-        email: destino,
-        firma: imgData
-      })
-    })
-    .then(() => {
-      alert("✅ Firma enviada correctamente");
-      boton.innerText = "Enviado";
-    })
-    .catch(() => {
-      alert("❌ Error al enviar, intenta de nuevo");
-      boton.disabled = false;
-      boton.innerText = "Enviar ahora";
-      envioEnProceso = false;
-    });
 
-  });
+    // Enviar a Google Apps Script
+
+    const respuesta = await fetch(
+
+      "https://script.google.com/macros/s/AKfycbyppQmOVH9j13tT5a0KifJqRMfvtb6EzrtCvcFHFBC4mryjnXF7LSQqIBxvp8ormz4mRQ/exec",
+
+      {
+
+        method: "POST",
+
+        body: JSON.stringify({
+
+          email: destino,
+
+          firma: imgData
+
+        })
+
+      }
+
+    );
+
+
+    if (!respuesta.ok) {
+
+      throw new Error("Error en el envío.");
+
+    }
+
+
+    alert("✅ Firma enviada correctamente.");
+
+    boton.innerText = "Enviado";
+
+
+  } catch (error) {
+
+    console.error("Error al enviar firma:", error);
+
+    alert("❌ Error al enviar, intenta de nuevo.");
+
+    boton.disabled = false;
+
+    boton.innerText = "Enviar ahora";
+
+    envioEnProceso = false;
+
+  }
+
 }
