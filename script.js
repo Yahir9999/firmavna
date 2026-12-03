@@ -57,10 +57,71 @@ function nombreInput(id) {
 
 
 /* =====================================================
+   AJUSTAR AUTOMÁTICAMENTE EL NOMBRE
+===================================================== */
+
+function ajustarNombre(elemento, nombre) {
+
+  const longitud = nombre.length;
+
+  elemento.classList.remove(
+    "nombre-largo",
+    "nombre-muy-largo",
+    "nombre-extra-largo"
+  );
+
+  if (longitud > 38) {
+
+    elemento.classList.add("nombre-extra-largo");
+
+  } else if (longitud > 28) {
+
+    elemento.classList.add("nombre-muy-largo");
+
+  } else if (longitud > 21) {
+
+    elemento.classList.add("nombre-largo");
+
+  }
+
+}
+
+
+/* =====================================================
+   AJUSTAR AUTOMÁTICAMENTE EL CORREO
+===================================================== */
+
+function ajustarCorreo(elemento) {
+
+  // Tamaño original
+
+  let tamano = 1.5;
+
+  const minimo = 0.9;
+
+  elemento.style.fontSize = tamano + "cqw";
+
+  // Reducir hasta que el correo quepa
+
+  while (
+    elemento.scrollWidth > elemento.clientWidth &&
+    tamano > minimo
+  ) {
+
+    tamano = Math.max(minimo, tamano - 0.05);
+
+    elemento.style.fontSize = tamano + "cqw";
+
+  }
+
+}
+
+
+/* =====================================================
    GENERAR FIRMA
 ===================================================== */
 
-function generarFirma() {
+async function generarFirma() {
 
   const nombre = nombreInput("nombre").toUpperCase();
   const puesto = nombreInput("puesto");
@@ -77,6 +138,7 @@ function generarFirma() {
     alert("⚠️ Por favor llena todos los campos antes de generar la firma.");
 
     return;
+
   }
 
 
@@ -87,6 +149,7 @@ function generarFirma() {
     alert("⚠️ Ingresa un correo electrónico válido.");
 
     return;
+
   }
 
 
@@ -156,6 +219,31 @@ function generarFirma() {
 
   `;
 
+
+  // ESPERAR A QUE CARGUEN LAS FUENTES
+
+  if (document.fonts && document.fonts.ready) {
+
+    await document.fonts.ready;
+
+  }
+
+
+  // AJUSTAR NOMBRE
+
+  const elementoNombre =
+    document.querySelector(".firma-nombre");
+
+  ajustarNombre(elementoNombre, nombre);
+
+
+  // AJUSTAR CORREO
+
+  const elementoCorreo =
+    document.querySelector(".firma-correo");
+
+  ajustarCorreo(elementoCorreo);
+
 }
 
 
@@ -172,9 +260,37 @@ async function descargarFirma() {
     alert("Primero debes generar la firma.");
 
     return;
+
   }
 
+
   try {
+
+    // Esperar fuentes
+
+    if (document.fonts && document.fonts.ready) {
+
+      await document.fonts.ready;
+
+    }
+
+
+    // Esperar imagen base
+
+    const imagen = firma.querySelector(".firma-base");
+
+    if (imagen && !imagen.complete) {
+
+      await new Promise((resolve, reject) => {
+
+        imagen.onload = resolve;
+
+        imagen.onerror = reject;
+
+      });
+
+    }
+
 
     const canvas = await html2canvas(firma, {
 
@@ -192,7 +308,9 @@ async function descargarFirma() {
         alert("No fue posible generar la imagen.");
 
         return;
+
       }
+
 
       const link = document.createElement("a");
 
@@ -207,6 +325,7 @@ async function descargarFirma() {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     }, "image/png");
+
 
   } catch (error) {
 
@@ -230,6 +349,7 @@ function mostrarEnvio() {
     alert("Primero debes generar la firma.");
 
     return;
+
   }
 
   document.getElementById("emailSend").classList.remove("d-none");
@@ -258,13 +378,14 @@ async function enviarCorreo() {
   const firma = document.getElementById("firma");
 
 
-  // VALIDAR QUE EXISTA LA FIRMA
+  // VALIDAR FIRMA
 
   if (!firma) {
 
     alert("Primero debes generar la firma.");
 
     return;
+
   }
 
 
@@ -275,16 +396,18 @@ async function enviarCorreo() {
     alert("Ingresa el correo de destino.");
 
     return;
+
   }
 
 
-  // VALIDAR FORMATO DEL CORREO
+  // VALIDAR FORMATO
 
   if (!document.getElementById("correoDestino").checkValidity()) {
 
     alert("Ingresa un correo electrónico válido.");
 
     return;
+
   }
 
 
@@ -299,7 +422,33 @@ async function enviarCorreo() {
 
   try {
 
-    // GENERAR IMAGEN DE LA FIRMA
+    // ESPERAR FUENTES
+
+    if (document.fonts && document.fonts.ready) {
+
+      await document.fonts.ready;
+
+    }
+
+
+    // ESPERAR PLANTILLA BASE
+
+    const imagen = firma.querySelector(".firma-base");
+
+    if (imagen && !imagen.complete) {
+
+      await new Promise((resolve, reject) => {
+
+        imagen.onload = resolve;
+
+        imagen.onerror = reject;
+
+      });
+
+    }
+
+
+    // GENERAR IMAGEN
 
     const canvas = await html2canvas(firma, {
 
@@ -336,7 +485,7 @@ async function enviarCorreo() {
     );
 
 
-    // COMPROBAR RESPUESTA
+    // COMPROBAR RESPUESTA HTTP
 
     if (!respuesta.ok) {
 

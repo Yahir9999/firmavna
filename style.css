@@ -32,7 +32,7 @@
   box-shadow: none;
 }
 
-/* ===== PLANTILLA BASE ===== */
+/* PLANTILLA BASE */
 
 .firma-base {
   position: absolute;
@@ -46,6 +46,7 @@
   outline: none;
   display: block;
 }
+
 
 /* =====================================================
    NOMBRE DEL COLABORADOR
@@ -62,9 +63,31 @@
   font-size: 3cqw;
   font-weight: 700;
   letter-spacing: -0.5px;
-  line-height: 1.35;
+  line-height: 1.25;
   text-transform: uppercase;
   overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* NOMBRE LARGO */
+
+.firma-nombre.nombre-largo {
+  font-size: 2.6cqw;
+  line-height: 1.2;
+}
+
+/* NOMBRE MUY LARGO */
+
+.firma-nombre.nombre-muy-largo {
+  font-size: 2.2cqw;
+  line-height: 1.15;
+}
+
+/* NOMBRE EXTRA LARGO */
+
+.firma-nombre.nombre-extra-largo {
+  font-size: 1.9cqw;
+  line-height: 1.15;
 }
 
 
@@ -84,15 +107,16 @@
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.1;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
-/* Puestos largos */
+/* PUESTOS LARGOS */
 
 .firma-puesto.puesto-largo {
   font-size: 1.9cqw;
   line-height: 1.1;
 }
-
 
 
 /* =====================================================
@@ -113,28 +137,42 @@
   white-space: nowrap;
 }
 
-/* CORREO */
+
+/* =====================================================
+   CORREO ELECTRÓNICO
+===================================================== */
 
 .firma-correo {
   top: 22.5%;
   font-size: 1.5cqw;
   font-weight: 640;
   letter-spacing: 0.015cqw;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
-/* CENTROS DE DISTRIBUCIÓN */
+
+/* =====================================================
+   CENTROS DE DISTRIBUCIÓN
+===================================================== */
 
 .firma-empresa {
   top: 37.5%;
 }
 
-/* CEDI */
+
+/* =====================================================
+   CEDI / UBICACIÓN
+===================================================== */
 
 .firma-cedi {
   top: 54.5%;
 }
 
-/* TELÉFONO */
+
+/* =====================================================
+   TELÉFONO
+===================================================== */
 
 .firma-telefono {
   top: 72.5%;
@@ -156,6 +194,9 @@
 #firma {
   width: 100%;
   height: auto;
+  border: none;
+  outline: none;
+  box-shadow: none;
 }
 
 
@@ -228,7 +269,9 @@ h4 {
   padding: 25px;
   margin-top: 25px;
   border: 1px solid #E1E8F0;
-  box-shadow: 0 3px 15px rgba(11,41,85,.05);
+
+  box-shadow:
+    0 3px 15px rgba(11,41,85,.05);
 }
 
 
@@ -294,7 +337,7 @@ select:focus,
   box-shadow: 0 0 0 3px rgba(23,105,170,.12);
 }
 
-/* CAMPO DE UBICACIÓN AUTOMÁTICA */
+/* UBICACIÓN AUTOMÁTICA */
 
 input[readonly] {
   background: #EDF2F7;
@@ -418,3 +461,4 @@ button:hover {
   }
 
 }
+
