@@ -1,7 +1,7 @@
 
-// =====================================================
-// UBICACIONES AUTOMÁTICAS POR CEDI
-// =====================================================
+/* =====================================================
+   UBICACIONES AUTOMÁTICAS POR CEDI
+===================================================== */
 
 const direcciones = {
   "CAMARONES": "CEDI Camarones",
@@ -28,9 +28,9 @@ document.getElementById("cedi").addEventListener("change", () => {
 });
 
 
-// =====================================================
-// FUNCIONES AUXILIARES
-// =====================================================
+/* =====================================================
+   FUNCIONES AUXILIARES
+===================================================== */
 
 // Evitar problemas con caracteres HTML
 
@@ -56,42 +56,11 @@ function nombreInput(id) {
 }
 
 
-// Esperar a que las imágenes estén cargadas
+/* =====================================================
+   GENERAR FIRMA
+===================================================== */
 
-async function esperarImagenes(elemento) {
-
-  const imagenes = Array.from(elemento.querySelectorAll("img"));
-
-  await Promise.all(imagenes.map(img => {
-
-    if (img.complete && img.naturalWidth > 0) {
-      return Promise.resolve();
-    }
-
-    return new Promise((resolve, reject) => {
-
-      img.onload = resolve;
-
-      img.onerror = () => reject(
-        new Error("No se pudo cargar la imagen: " + img.src)
-      );
-
-    });
-
-  }));
-
-  if (document.fonts && document.fonts.ready) {
-    await document.fonts.ready;
-  }
-
-}
-
-
-// =====================================================
-// GENERAR FIRMA
-// =====================================================
-
-async function generarFirma() {
+function generarFirma() {
 
   const nombre = nombreInput("nombre").toUpperCase();
   const puesto = nombreInput("puesto");
@@ -100,7 +69,8 @@ async function generarFirma() {
   const telefono = nombreInput("telefono");
   const cedi = document.getElementById("cedi").value;
 
-  // Validación de campos
+
+  // VALIDACIÓN DE CAMPOS
 
   if (!nombre || !puesto || !ubicacion || !correo || !telefono || !cedi) {
 
@@ -110,7 +80,7 @@ async function generarFirma() {
   }
 
 
-  // Validación de correo
+  // VALIDAR CORREO
 
   if (!document.getElementById("correo").checkValidity()) {
 
@@ -120,18 +90,25 @@ async function generarFirma() {
   }
 
 
-  // Generar estructura de la firma
+  // DETECTAR PUESTOS LARGOS
+
+  const clasePuesto = puesto.length > 22
+    ? "puesto-largo"
+    : "";
+
+
+  // CONSTRUIR FIRMA
 
   document.getElementById("preview").innerHTML = `
 
     <div class="signature" id="firma">
 
-      <!-- PLANTILLA BASE VNA GROUP -->
+      <!-- PLANTILLA BASE -->
 
       <img
-        src="./base.png"
+        src="base.png"
         class="firma-base"
-        alt="Plantilla VNA"
+        alt=""
       >
 
       <!-- NOMBRE -->
@@ -140,11 +117,13 @@ async function generarFirma() {
         ${escaparHTML(nombre)}
       </div>
 
+
       <!-- PUESTO -->
 
-      <div class="firma-puesto">
+      <div class="firma-puesto ${clasePuesto}">
         ${escaparHTML(puesto)}
       </div>
+
 
       <!-- CORREO -->
 
@@ -152,17 +131,20 @@ async function generarFirma() {
         ${escaparHTML(correo)}
       </div>
 
+
       <!-- EMPRESA -->
 
       <div class="firma-dato firma-empresa">
         Centros de Distribución
       </div>
 
+
       <!-- CEDI -->
 
       <div class="firma-dato firma-cedi">
         ${escaparHTML(ubicacion)}
       </div>
+
 
       <!-- TELÉFONO -->
 
@@ -174,71 +156,34 @@ async function generarFirma() {
 
   `;
 
-
-  // Comprobar que la plantilla se haya cargado
-
-  try {
-
-    await esperarImagenes(document.getElementById("firma"));
-
-    console.log("✅ Firma generada correctamente.");
-
-  } catch (error) {
-
-    console.error("Error al cargar la plantilla:", error);
-
-    alert("❌ No se pudo cargar base.png. Verifica que esté en la misma carpeta que index.html.");
-
-    return;
-
-  }
-
 }
 
 
-// =====================================================
-// FUNCIÓN PARA CAPTURAR LA FIRMA
-// =====================================================
+/* =====================================================
+   DESCARGAR FIRMA
+===================================================== */
 
-async function capturarFirma() {
+async function descargarFirma() {
 
   const firma = document.getElementById("firma");
 
   if (!firma) {
 
-    throw new Error("Primero debes generar la firma.");
+    alert("Primero debes generar la firma.");
 
+    return;
   }
-
-  // Esperar imágenes y fuentes
-
-  await esperarImagenes(firma);
-
-  // Capturar firma
-
-  const canvas = await html2canvas(firma, {
-
-    backgroundColor: null,
-    scale: 3,
-    useCORS: true,
-    logging: false
-
-  });
-
-  return canvas;
-
-}
-
-
-// =====================================================
-// DESCARGAR FIRMA
-// =====================================================
-
-async function descargarFirma() {
 
   try {
 
-    const canvas = await capturarFirma();
+    const canvas = await html2canvas(firma, {
+
+      backgroundColor: null,
+      scale: 3,
+      useCORS: true
+
+    });
+
 
     canvas.toBlob(blob => {
 
@@ -247,20 +192,19 @@ async function descargarFirma() {
         alert("No fue posible generar la imagen.");
 
         return;
-
       }
 
       const link = document.createElement("a");
 
       link.download = "firma.png";
 
-      link.href = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
+
+      link.href = url;
 
       link.click();
 
-      setTimeout(() => {
-        URL.revokeObjectURL(link.href);
-      }, 1000);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     }, "image/png");
 
@@ -268,16 +212,16 @@ async function descargarFirma() {
 
     console.error("Error al descargar firma:", error);
 
-    alert("❌ No fue posible descargar la firma.");
+    alert("No fue posible descargar la firma.");
 
   }
 
 }
 
 
-// =====================================================
-// MOSTRAR ENVÍO POR CORREO
-// =====================================================
+/* =====================================================
+   MOSTRAR ENVÍO POR CORREO
+===================================================== */
 
 function mostrarEnvio() {
 
@@ -286,7 +230,6 @@ function mostrarEnvio() {
     alert("Primero debes generar la firma.");
 
     return;
-
   }
 
   document.getElementById("emailSend").classList.remove("d-none");
@@ -294,13 +237,16 @@ function mostrarEnvio() {
 }
 
 
-// =====================================================
-// ENVIAR FIRMA POR CORREO
-// =====================================================
+/* =====================================================
+   ENVIAR FIRMA POR CORREO
+===================================================== */
 
 let envioEnProceso = false;
 
+
 async function enviarCorreo() {
+
+  // EVITAR DOBLE ENVÍO
 
   if (envioEnProceso) return;
 
@@ -312,38 +258,37 @@ async function enviarCorreo() {
   const firma = document.getElementById("firma");
 
 
-  // Validar firma
+  // VALIDAR QUE EXISTA LA FIRMA
 
   if (!firma) {
 
     alert("Primero debes generar la firma.");
 
     return;
-
   }
 
 
-  // Validar destino
+  // VALIDAR DESTINATARIO
 
   if (!destino) {
 
     alert("Ingresa el correo de destino.");
 
     return;
-
   }
 
+
+  // VALIDAR FORMATO DEL CORREO
 
   if (!document.getElementById("correoDestino").checkValidity()) {
 
     alert("Ingresa un correo electrónico válido.");
 
     return;
-
   }
 
 
-  // Bloquear botón
+  // INICIAR ENVÍO
 
   envioEnProceso = true;
 
@@ -354,14 +299,21 @@ async function enviarCorreo() {
 
   try {
 
-    // Capturar firma
+    // GENERAR IMAGEN DE LA FIRMA
 
-    const canvas = await capturarFirma();
+    const canvas = await html2canvas(firma, {
+
+      scale: 3,
+      backgroundColor: null,
+      useCORS: true
+
+    });
+
 
     const imgData = canvas.toDataURL("image/png");
 
 
-    // Enviar a Google Apps Script
+    // ENVIAR A GOOGLE APPS SCRIPT
 
     const respuesta = await fetch(
 
@@ -384,12 +336,16 @@ async function enviarCorreo() {
     );
 
 
+    // COMPROBAR RESPUESTA
+
     if (!respuesta.ok) {
 
       throw new Error("Error en el envío.");
 
     }
 
+
+    // ENVÍO EXITOSO
 
     alert("✅ Firma enviada correctamente.");
 
